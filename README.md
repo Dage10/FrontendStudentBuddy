@@ -1,56 +1,118 @@
-# Welcome to your Expo app 👋
+# Student Buddy — Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**English** · [Español](README.es.md)
 
-## Get started
+**Student Buddy** is an Android-first study app: paste a topic, read a simple AI-generated explanation, take a 5-question multiple-choice quiz, and review your history and grades. Built with Expo and React Native. The API lives in [BackendStudentBuddy](https://github.com/Dage10/BackendStudentBuddy).
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- Sign up, sign in and sign out, with the session kept on the device.
+- Study screen: paste a topic (up to 2000 characters) and get an explanation.
+- Quiz one question at a time. The correct answer is revealed by the server only after you answer, and each question can be answered once.
+- History with dates and grades; reopen a session or continue an unfinished quiz.
+- Delete your account and all your data, confirmed with your password.
 
-2. Start the app
+## Tech stack
 
-   ```bash
-   npx expo start
-   ```
+| Area | Choice |
+|---|---|
+| Framework | Expo SDK 58, React Native 0.88, React 19, TypeScript |
+| Navigation | Expo Router (file-based, `Stack.Protected` for private screens) |
+| Session storage | `expo-secure-store` (Keychain / Keystore) |
+| UI | React Native core components, `expo-linear-gradient`, `react-native-svg`, `react-native-safe-area-context` |
+| Build | EAS Build (Android APK) |
 
-In the output, you'll find options to open the app in a
+## Architecture
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+├── app/                       screens and routes only
+│   ├── _layout.tsx            root layout: SessionProvider and route protection
+│   ├── index.tsx              landing (Sign In / Sign Up)
+│   ├── (auth)/                login and register (share AuthForm)
+│   ├── (tabs)/                home, study, history (signed-in users only)
+│   ├── quiz/[id].tsx          quiz and results
+│   ├── history-detail/[id].tsx
+│   └── delete-account.tsx
+├── components/                reusable UI (AuthForm, Button, Card, Screen, icons)
+├── constants/layout.ts
+└── lib/
+    ├── api.ts                 one request() function, error messages, API calls
+    └── session.tsx            session state backed by SecureStore
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Screens render the UI, `lib/` talks to the server and stores the session, and `components/` holds reusable pieces. The server is the source of truth for validation, grading and permissions; the app never computes anything a user could tamper with.
 
-### Other setup steps
+## Getting started
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Prerequisites
 
-## Learn more
+- Node.js (current LTS) and npm
+- [Expo Go](https://expo.dev/go) on your phone, or an Android emulator
+- The backend running locally or deployed (see its README)
 
-To learn more about developing your project with Expo, look at the following resources:
+### Install and run
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm ci
+```
 
-## Join the community
+Create a `.env` file (git-ignored):
 
-Join our community of developers creating universal apps.
+```bash
+EXPO_PUBLIC_API_URL=http://<your-computer-LAN-IP>:3001
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Use your computer's local network IP, not `localhost`: on a phone, `localhost` is the phone itself. Phone and computer must be on the same Wi-Fi.
+
+```bash
+npx expo start
+```
+
+Scan the QR code with Expo Go. Check that dependencies match the SDK with `npx expo-doctor`, and fix mismatches with `npx expo install --fix`.
+
+### Environment variables
+
+| Variable | Description |
+|---|---|
+| `EXPO_PUBLIC_API_URL` | Base URL of the backend. Everything prefixed with `EXPO_PUBLIC_` is embedded in the app and visible to anyone, so **never put secrets here**. Use `https://` in production |
+
+## Build the Android APK
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --platform android --profile production
+```
+
+- The `production` profile in `eas.json` builds an **APK** (`buildType: "apk"`) instead of an AAB, so you can install it directly.
+- Make `EXPO_PUBLIC_API_URL` available to the build (as an EAS environment variable) and set it to the public `https://` backend URL. A release APK does not allow plain `http://`.
+- Download the APK from the EAS build page and install it on your phone.
+
+## Security
+
+- The session token is stored only in `expo-secure-store`; password fields are masked.
+- No secrets in the app: it only contains the API URL.
+- No `console.log` of tokens, passwords or user text.
+- Private screens are protected with `Stack.Protected`. This is a UI convenience, not security: the server checks every request.
+- Any `401` with a token signs the user out in one place (`lib/api.ts`).
+- Server errors are never shown; the app maps status codes to its own messages.
+- The study screen warns that the text is sent to Google (Gemini).
+- Dependencies are kept aligned with the Expo SDK and checked with `npm audit`.
+
+## Privacy
+
+- Your topic text is sent to the backend, which sends it to Google's Gemini API to generate the quiz. On the free tier, Google may use it to improve its products.
+- Your account and study data are stored on the backend (Neon Postgres). Go to **History → Delete account** to remove your account, sessions and quiz results.
+- Logging out removes the token from your device but does not revoke it on the server; it expires after 7 days.
+
+## Known limitations
+
+- Android is the tested platform; iOS and web are not tested.
+- The backend runs on a free tier: the first request after a period of inactivity can take a while.
+- Pressing "Finish" with unanswered questions counts them as wrong.
+- There are no automated tests in the app; security tests live in the backend.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
