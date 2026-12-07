@@ -1,6 +1,7 @@
 import { Tabs, TabList, TabTrigger, TabSlot } from "expo-router/ui";
 import type { TabTriggerSlotProps } from "expo-router/ui";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import type { ComponentProps } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HomeIcon, HistoryIcon, StudyIcon } from "@/components/tab-icons";
 
@@ -36,13 +37,18 @@ function TabButton({
     ref,
     style,
     ...props
-}: TabTriggerSlotProps & {Icon: typeof HomeIcon; label: string;}){
+}: Omit<TabTriggerSlotProps, 'ref' | 'style'> & {
+    Icon: typeof HomeIcon;
+    label: string;
+    ref?: ComponentProps<typeof Pressable>['ref'];
+    style?: StyleProp<ViewStyle>;
+}){
     const color = isFocused ? "#4F46E5" : "#64748B";
     return (
         <Pressable
             ref={ref}
             {...props}
-            style={StyleSheet.flatten([style, styles.item])}
+            style={[style, styles.item]}
         >
             <Icon color={color} />
             <Text style={[styles.label, { color }]}>{label}</Text>
