@@ -34,8 +34,6 @@
           "imageWidth": 76
         }
       ],
-      "expo-web-browser",
-      "expo-image",
       "expo-secure-store",
       "expo-status-bar"
     ],

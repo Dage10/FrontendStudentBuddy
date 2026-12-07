@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 import * as SecureStore from 'expo-secure-store';
-const KEY = 'accessToken'
 import { setUnauthorizedHandler } from '@/lib/api';
+const KEY = 'accessToken'
 
 type Session = {
     token: string | null | undefined;

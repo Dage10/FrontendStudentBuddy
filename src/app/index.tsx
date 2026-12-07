@@ -1,6 +1,5 @@
 import { Link } from "expo-router";
-import { View, Text } from "react-native";
-import { StyleSheet } from "react-native";
+import { View, Text , StyleSheet } from "react-native";
 import { Screen } from "@/components/screen"
 import { GraduationCap } from "@/components/graduation-cap"
 
