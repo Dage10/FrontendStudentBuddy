@@ -4,6 +4,10 @@
 
 **Student Buddy** is an Android-first study app: paste a topic, read a simple AI-generated explanation, take a 5-question multiple-choice quiz, and review your history and grades. Built with Expo and React Native. The API lives in [BackendStudentBuddy](https://github.com/Dage10/BackendStudentBuddy).
 
+## Download APK
+Try Student Buddy on your Android device:
+[Download APK](https://drive.google.com/drive/folders/1diT5K60Yppi5LTLNGEF3HpW372JCMUoz?usp=sharing)
+
 ## Screenshots
 
 <p align="center">
