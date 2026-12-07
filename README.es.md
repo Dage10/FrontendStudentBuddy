@@ -92,7 +92,7 @@ eas build --platform android --profile production
 ## Seguridad
 
 - El token de sesión solo se guarda en `expo-secure-store`; los campos de contraseña van ocultos.
-- La app no contiene secretos: solo la URL de la API.
+- La app no contiene credenciales del backend. La URL de la API y la configuración del cliente, incluido el ID del proyecto de EAS, son datos públicos.
 - No hay `console.log` de tokens, contraseñas ni del texto del usuario.
 - Las pantallas privadas se protegen con `Stack.Protected`. Es una comodidad de interfaz, no seguridad: el servidor comprueba cada petición.
 - Cualquier `401` con token cierra la sesión en un solo sitio (`lib/api.ts`).
